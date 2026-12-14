@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khmer Spark-TTS Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #121826;
+      --surface-2: #1a2235;
+      --border: #26314a;
+      --text: #e6edf7;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Khmer', 'Khmer OS', system-ui, sans-serif;
+      background: radial-gradient(circle at top right, #16223a 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .brand h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 0.2rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+    .dot.ok { background: var(--success); box-shadow: 0 0 10px rgba(52, 211, 153, 0.7); }
+    .dot.err { background: var(--error); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.6rem;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .char-count {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 118px;
+      resize: vertical;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: 'Noto Sans Khmer', 'Inter', system-ui, sans-serif;
+      font-size: 1.15rem;
+      line-height: 1.85;
+      padding: 0.9rem 1rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+    }
+
+    .preset-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.35rem 0.8rem;
+      font-family: 'Noto Sans Khmer', 'Inter', sans-serif;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .control {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .control-head span:last-child {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    input[type="number"] {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 0.4rem 0.6rem;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem;
+      margin-top: 1.35rem;
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101f;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: none;
+      border-radius: 10px;
+      padding: 0.72rem 1.4rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .primary-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .secondary-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 0.65rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .secondary-link:hover { color: var(--text); border-color: var(--accent); }
+
+    .alert {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      display: none;
+    }
+    .alert.error {
+      display: block;
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+    }
+    .alert.warn {
+      display: block;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      margin-top: 0;
+      margin-bottom: 1.25rem;
+    }
+    .alert ul {
+      margin: 0.45rem 0 0.7rem 1.2rem;
+      font-size: 0.84rem;
+    }
+    .reload-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      border-radius: 8px;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .reload-btn:hover { border-color: var(--accent); }
+
+    .output-section { display: none; }
+    .output-section.visible { display: block; }
+
+    audio {
+      width: 100%;
+      margin: 0.8rem 0 1rem;
+      border-radius: 8px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .metric {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+    }
+
+    .metric .k {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .metric .v {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+    }
+
+    .model-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.25rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .model-meta strong { color: var(--text); font-weight: 600; }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(6, 16, 31, 0.35);
+      border-top-color: #06101f;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .loading .spinner { display: inline-block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Khmer Spark-TTS Studio</h1>
+        <p>Fine-tuned Spark-TTS-0.5B (Qwen2 + BiCodec) on OpenSLR Khmer</p>
+      </div>
+      <div class="status-pill" id="statusPill">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Checking model...</span>
+      </div>
+    </header>
+
+    <div id="waitingBanner" class="alert"></div>
+
+    <section class="card">
+      <div class="label-row">
+        <label for="khmerText">Khmer Input Text (អត្ថបទភាសាខ្មែរ)</label>
+        <span class="char-count" id="charCount">0 / 500</span>
+      </div>
+      <textarea id="khmerText" maxlength="500" placeholder="សូមបញ្ចូលអត្ថបទភាសាខ្មែរនៅទីនេះ...">ស្ពាន កំពង់ ចម្លង អ្នកលឿង នៅ ព្រៃវែង</textarea>
+
+      <div class="presets">
+        <button class="preset-btn" type="button" data-text="ស្ពាន កំពង់">ស្ពាន កំពង់</button>
+        <button class="preset-btn" type="button" data-text="ស្ពាន កំពង់ ចម្លង អ្នកលឿង នៅ ព្រៃវែង ជា ស្ពាន វែង ជាង គេ ក្នុង ព្រះ រាជាណាចក្រ កម្ពុជា">ស្ពាន កំពង់ ចម្លង អ្នកលឿង...</button>
+        <button class="preset-btn" type="button" data-text="ឆាយ ហុង ជា ហាង លក់ កុំព្យូទ័រ ដ៏ ធំ មួយ នៅ កម្ពុជា">ឆាយ ហុង ជា ហាង លក់ កុំព្យូទ័រ...</button>
+        <button class="preset-btn" type="button" data-text="សួស្តី ប្រទេស កម្ពុជា">សួស្តី ប្រទេស កម្ពុជា</button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control">
+          <div class="control-head"><span>Temperature</span><span id="tempVal">0.80</span></div>
+          <input id="temperature" type="range" min="0.1" max="1.4" step="0.05" value="0.8" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Top-K</span><span id="topKVal">50</span></div>
+          <input id="topK" type="range" min="1" max="150" step="1" value="50" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Top-P</span><span id="topPVal">0.95</span></div>
+          <input id="topP" type="range" min="0.1" max="1.0" step="0.05" value="0.95" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Seed (optional)</span></div>
+          <input id="seed" type="number" min="0" placeholder="Random" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="generateBtn" class="primary-btn" type="button">
+          <span class="spinner"></span>
+          <span id="btnLabel">Generate Khmer Speech</span>
+        </button>
+        <a id="downloadLink" class="secondary-link" style="display:none;" download="khmer_spark_tts.wav">Download WAV</a>
+        <a class="secondary-link" href="/docs" target="_blank" rel="noopener">API Docs (Swagger)</a>
+      </div>
+
+      <div id="errorBox" class="alert"></div>
+    </section>
+
+    <section class="card output-section" id="outputSection">
+      <div class="label-row">
+        <label>Generated Speech Output</label>
+        <span class="char-count" id="outputMeta"></span>
+      </div>
+      <audio id="audioPlayer" controls></audio>
+      <div class="metrics">
+        <div class="metric"><div class="k">Duration</div><div class="v" id="mDuration">-</div></div>
+        <div class="metric"><div class="k">Latency</div><div class="v" id="mLatency">-</div></div>
+        <div class="metric"><div class="k">Real-Time Factor</div><div class="v" id="mRtf">-</div></div>
+        <div class="metric"><div class="k">Semantic Tokens</div><div class="v" id="mSemantic">-</div></div>
+        <div class="metric"><div class="k">Global Tokens</div><div class="v" id="mGlobal">-</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="label-row">
+        <label>Model &amp; Runtime Details</label>
+      </div>
+      <div class="model-meta" id="modelMeta">Loading runtime metadata...</div>
+    </section>
+  </div>
+
+  <script>
+    const textEl = document.getElementById('khmerText');
+    const charCountEl = document.getElementById('charCount');
+    const tempEl = document.getElementById('temperature');
+    const topKEl = document.getElementById('topK');
+    const topPEl = document.getElementById('topP');
+    const seedEl = document.getElementById('seed');
+    const generateBtn = document.getElementById('generateBtn');
+    const btnLabel = document.getElementById('btnLabel');
+    const errorBox = document.getElementById('errorBox');
+    const outputSection = document.getElementById('outputSection');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const downloadLink = document.getElementById('downloadLink');
+
+    let currentObjectUrl = null;
+
+    function updateCharCount() {
+      charCountEl.textContent = `${textEl.value.length} / 500`;
+    }
+    textEl.addEventListener('input', updateCharCount);
+    updateCharCount();
+
+    tempEl.addEventListener('input', () => {
+      document.getElementById('tempVal').textContent = Number(tempEl.value).toFixed(2);
+    });
+    topKEl.addEventListener('input', () => {
+      document.getElementById('topKVal').textContent = topKEl.value;
+    });
+    topPEl.addEventListener('input', () => {
+      document.getElementById('topPVal').textContent = Number(topPEl.value).toFixed(2);
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        textEl.value = btn.dataset.text;
+        updateCharCount();
+        textEl.focus();
+      });
+    });
+
+    async function loadModelInfo() {
+      const dot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const metaEl = document.getElementById('modelMeta');
+      const banner = document.getElementById('waitingBanner');
+      try {
+        const res = await fetch('/api/info');
+        const info = await res.json();
+        if (info.loaded) {
+          dot.className = 'dot ok';
+          statusText.textContent = `${info.model_source === 'finetuned' ? 'Fine-tuned' : 'Base'} · ${info.gpu_name || info.device}`;
+          banner.className = 'alert';
+          banner.innerHTML = '';
+        } else {
+          dot.className = 'dot';
+          statusText.textContent = 'Waiting for model weights';
+          const items = (info.missing_requirements || []).map(x => `<li>${x}</li>`).join('');
+          banner.className = 'alert warn';
+          banner.innerHTML = `<strong>Model weights not loaded yet.</strong> Copy your fine-tuned model into <code>models/khmer_sparktts/final</code> and ensure BiCodec is in <code>models/Spark-TTS-0.5B/BiCodec</code>, then click Reload:<ul>${items}</ul><button class="reload-btn" id="reloadModelBtn" type="button">Reload Model</button>`;
+          document.getElementById('reloadModelBtn').addEventListener('click', reloadModel);
+        }
+        const parts = [
+          `<span>Source: <strong>${info.model_source}</strong></span>`,
+          `<span>Device: <strong>${info.gpu_name || info.device}</strong></span>`,
+          `<span>Precision: <strong>${info.dtype}</strong></span>`,
+          `<span>Sample Rate: <strong>${info.sample_rate} Hz</strong></span>`,
+          `<span>VRAM: <strong>${info.vram_allocated_gb} GB</strong></span>`,
+        ];
+        if (info.training_summary) {
+          const s = info.training_summary;
+          parts.push(`<span>Steps: <strong>${s.global_step}</strong></span>`);
+          parts.push(`<span>Train Loss: <strong>${s.train_loss}</strong></span>`);
+          parts.push(`<span>Eval Loss: <strong>${s.eval_loss}</strong></span>`);
+        }
+        metaEl.innerHTML = parts.join('');
+      } catch (err) {
+        dot.className = 'dot err';
+        statusText.textContent = 'API unreachable';
+        metaEl.textContent = `Could not fetch /api/info: ${err.message}`;
+      }
+    }
+
+    async function reloadModel() {
+      const btn = document.getElementById('reloadModelBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Reloading...';
+      }
+      try {
+        await fetch('/api/reload', { method: 'POST' });
+      } finally {
+        await loadModelInfo();
+      }
+    }
+
+    async function generateSpeech() {
+      errorBox.className = 'alert';
+      errorBox.textContent = '';
+
+      const text = textEl.value.trim();
+      if (!text) {
+        errorBox.className = 'alert error';
+        errorBox.textContent = 'Please enter Khmer text to synthesize.';
+        return;
+      }
+
+      generateBtn.disabled = true;
+      generateBtn.classList.add('loading');
+      btnLabel.textContent = 'Synthesizing...';
+
+      const payload = {
+        text,
+        temperature: Number(tempEl.value),
+        top_k: Number(topKEl.value),
+        top_p: Number(topPEl.value),
+      };
+      if (seedEl.value.trim() !== '') {
+        payload.seed = Number(seedEl.value);
+      }
+
+      try {
+        const res = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) {
+          let msg = `Request failed (${res.status})`;
+          try {
+            const errJson = await res.json();
+            if (errJson.detail) msg = errJson.detail;
+          } catch (_) {}
+          throw new Error(msg);
+        }
+
+        const blob = await res.blob();
+        if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = URL.createObjectURL(blob);
+
+        audioPlayer.src = currentObjectUrl;
+        downloadLink.href = currentObjectUrl;
+        downloadLink.style.display = 'inline-block';
+        outputSection.classList.add('visible');
+
+        const duration = res.headers.get('X-Duration-Seconds') || '-';
+        const latency = res.headers.get('X-Generation-Time-Seconds') || '-';
+        const rtf = res.headers.get('X-Real-Time-Factor') || '-';
+        const semantic = res.headers.get('X-Semantic-Tokens') || '-';
+        const globalTok = res.headers.get('X-Global-Tokens') || '-';
+        const sr = res.headers.get('X-Sample-Rate') || '16000';
+
+        document.getElementById('mDuration').textContent = `${duration}s`;
+        document.getElementById('mLatency').textContent = `${latency}s`;
+        document.getElementById('mRtf').textContent = `${rtf}x`;
+        document.getElementById('mSemantic').textContent = semantic;
+        document.getElementById('mGlobal').textContent = globalTok;
+        document.getElementById('outputMeta').textContent = `WAV · ${sr} Hz · ${(blob.size / 1024).toFixed(1)} KB`;
+
+        audioPlayer.play().catch(() => {});
+      } catch (err) {
+        errorBox.className = 'alert error';
+        errorBox.textContent = err.message;
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.classList.remove('loading');
+        btnLabel.textContent = 'Generate Khmer Speech';
+      }
+    }
+
+    generateBtn.addEventListener('click', generateSpeech);
+    textEl.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') generateSpeech();
+    });
+
+    loadModelInfo();
+  </script>
+</body>
+</html>

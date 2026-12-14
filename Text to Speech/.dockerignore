@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.git/
+.gitignore
+*.ipynb
+.ipynb_checkpoints/
+models/
+data/
+outputs/
+*.wav
+*.mp3
+*.flac
+.env

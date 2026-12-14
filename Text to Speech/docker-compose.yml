@@ -1,0 +1,65 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+    image: khmer-spark-tts:latest
+    container_name: khmer-spark-tts-api
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      - BASE_MODEL_DIR=/app/models/Spark-TTS-0.5B
+      - FINETUNED_MODEL_DIR=/app/models/khmer_sparktts/final
+      - HF_HOME=/app/models/hf_cache
+      - DEVICE=${DEVICE:-auto}
+      - LOAD_WAV2VEC_ON_SERVE=${LOAD_WAV2VEC_ON_SERVE:-false}
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  trainer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: trainer
+    image: khmer-spark-tts:trainer
+    container_name: khmer-spark-tts-trainer
+    profiles: ["train"]
+    environment:
+      - BASE_MODEL_DIR=/app/models/Spark-TTS-0.5B
+      - FINETUNED_MODEL_DIR=/app/models/khmer_sparktts/final
+      - DATA_DIR=/app/data
+      - HF_HOME=/app/models/hf_cache
+      - DATASET_NAME=${DATASET_NAME:-djsamseng/openslr-khmer-tts-asr}
+      - MAX_STEPS=${MAX_STEPS:-100}
+      - LEARNING_RATE=${LEARNING_RATE:-2e-4}
+      - BATCH_SIZE=${BATCH_SIZE:-1}
+      - GRAD_ACCUM_STEPS=${GRAD_ACCUM_STEPS:-8}
+      - MAX_SEQ_LENGTH=${MAX_SEQ_LENGTH:-2048}
+      - EVAL_STEPS=${EVAL_STEPS:-50}
+      - SAVE_STEPS=${SAVE_STEPS:-50}
+      - SEED=${SEED:-3407}
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+    shm_size: "1gb"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    command: >
+      sh -c "python /app/scripts/download_assets.py &&
+             python /app/scripts/prepare_data.py &&
+             python /app/scripts/train.py"

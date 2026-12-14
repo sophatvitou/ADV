@@ -1,0 +1,5 @@
+# Local fine-tuning dependencies (installed on top of requirements.txt)
+datasets>=3.4.1,<4.0.0
+peft>=0.14.0,<0.18.0
+bitsandbytes>=0.45.0
+pyarrow>=17.0.0
